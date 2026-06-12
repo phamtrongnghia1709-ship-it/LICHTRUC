@@ -1,0 +1,2337 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Calendar, 
+  Users, 
+  Settings, 
+  Copy, 
+  Share2, 
+  AlertTriangle, 
+  Plus, 
+  Trash2, 
+  Check, 
+  RefreshCw, 
+  ChevronLeft, 
+  ChevronRight, 
+  FileText, 
+  Sparkles,
+  Info,
+  Clock,
+  ShieldAlert,
+  Sliders,
+  Award,
+  ListFilter,
+  UserCheck,
+  Activity,
+  Layers,
+  Settings2,
+  Printer,
+  Edit2,
+  X,
+  Save,
+  UserPlus,
+  CalendarDays,
+  UserX
+} from 'lucide-react';
+
+// ==========================================
+// 1. DATA DATABASE EXTRACTED FROM PDF
+// ==========================================
+
+const INITIAL_STAFF = [
+  // --- GROUP A (Ngày 3, 6, 9, 12, 15, 18, 21, 24, 27, 30) ---
+  { id: 'st-a1', name: 'Trần Hoài Nam', role: 'CBCS', unit: 'TỔ CSHS', group: 'A', status: 'active' },
+  { id: 'st-a2', name: 'Hà Văn Hào', role: 'CBCS', unit: 'TỔ CSHS', group: 'A', status: 'active' },
+  { id: 'st-a3', name: 'Vũ Lê Minh', role: 'CBCS', unit: 'TỔ CSHS', group: 'A', status: 'mechanic' }, // Cơ động
+  { id: 'st-a4', name: 'Trần Thanh Dũng', role: 'CBCS', unit: 'TỔ CSHS', group: 'A', status: 'active' },
+  { id: 'st-a5', name: 'Nguyễn Ngọc Điệp', role: 'CBCS', unit: 'TỔ CSHS', group: 'A', status: 'studying' }, // Đi học
+  { id: 'st-a6', name: 'Nguyễn Tiến Dũng', role: 'CBCS', unit: 'TỔ CSHS', group: 'A', status: 'active' },
+  { id: 'st-a7', name: 'Lý Văn Quyết', role: 'CBCS', unit: 'TỔ CSHS', group: 'A', status: 'active' },
+  { id: 'st-a8', name: 'Nguyễn Trọng Hiệu', role: 'CBCS', unit: 'TỔ CSHS', group: 'A', status: 'active' },
+  
+  { id: 'st-a9', name: 'Phạm Văn Thắng', role: 'CBCS', unit: 'TỔ CSTT', group: 'A', status: 'active' },
+  { id: 'st-a10', name: 'Nguyễn Anh Tú', role: 'CBCS', unit: 'TỔ CSTT', group: 'A', status: 'active' },
+  { id: 'st-a11', name: 'Lê Công Thành', role: 'CBCS', unit: 'TỔ CSTT', group: 'A', status: 'active' },
+  { id: 'st-a12', name: 'Nguyễn Thanh Bình', role: 'CBCS', unit: 'TỔ CSTT', group: 'A', status: 'active' },
+
+  { id: 'st-a13', name: 'Nguyễn Văn Nhất', role: 'CBCS', unit: 'Tổ CSKV', group: 'A', status: 'studying' }, // Đi học
+  { id: 'st-a14', name: 'Nguyễn Hữu Tú', role: 'CBCS', unit: 'Tổ CSKV', group: 'A', status: 'active' },
+  { id: 'st-a15', name: 'Hoàng Xuân Đoàn', role: 'CBCS', unit: 'Tổ CSKV', group: 'A', status: 'active' },
+  { id: 'st-a16', name: 'Nguyễn Hữu Đông', role: 'CBCS', unit: 'Tổ CSKV', group: 'A', status: 'active' },
+  { id: 'st-a17', name: 'Vũ Đức Thành', role: 'CBCS', unit: 'Tổ An ninh', group: 'A', status: 'active' },
+  { id: 'st-a18', name: 'Vương Quốc Huy', role: 'Tổ CSKV', group: 'A', status: 'active' },
+  { id: 'st-a19', name: 'Đăng Thanh Long', role: 'CBCS', unit: 'Tổ CSKV', group: 'A', status: 'mechanic' }, // Cơ động
+  { id: 'st-a20', name: 'Lưu Tuấn Anh', role: 'CBCS', unit: 'Tổ CSKV', group: 'A', status: 'active' },
+
+  { id: 'st-a21', name: 'Trần Văn Trung', role: 'CBCS', unit: 'Tổ Tổng Hợp', group: 'A', status: 'studying' }, // Đi học
+  { id: 'st-a22', name: 'Phan Xuân Chiến', role: 'CBCS', unit: 'Tổ Tổng Hợp', group: 'A', status: 'active' },
+  { id: 'st-a23', name: 'Trần Anh Tuấn', role: 'CBCS', unit: 'Tổ Tổng Hợp', group: 'A', status: 'active' },
+
+  // --- GROUP B (Ngày 1, 4, 7, 10, 13, 16, 19, 22, 25, 28) ---
+  { id: 'st-b1', name: 'Nguyên Hồng Nam', role: 'CBCS', unit: 'TỔ CSHS', group: 'B', status: 'mechanic' }, // Cơ động
+  { id: 'st-b2', name: 'Bùi Minh Tuấn', role: 'CBCS', unit: 'TỔ CSHS', group: 'B', status: 'active' },
+  { id: 'st-b3', name: 'Nguyễn Văn Điền', role: 'CBCS', unit: 'TỔ CSHS', group: 'B', status: 'active' },
+  { id: 'st-b4', name: 'Giang Quốc Linh', role: 'CBCS', unit: 'TỔ CSHS', group: 'B', status: 'active' },
+  { id: 'st-b5', name: 'Phạm Văn Núi', role: 'CBCS', unit: 'TỔ CSHS', group: 'B', status: 'active' },
+  { id: 'st-b6', name: 'Bùi Anh Quí', role: 'CBCS', unit: 'TỔ CSHS', group: 'B', status: 'active' },
+  { id: 'st-b7', name: 'Nguyễn Tiến Việt', role: 'CBCS', unit: 'TỔ CSHS', group: 'B', status: 'active' },
+
+  { id: 'st-b8', name: 'Bùi Văn Kiên', role: 'CBCS', unit: 'TỔ CSTT', group: 'B', status: 'active' },
+  { id: 'st-b9', name: 'Lê Văn Khánh', role: 'CBCS', unit: 'TỔ CSTT', group: 'B', status: 'active' },
+  { id: 'st-b10', name: 'Phạm Anh Dũng', role: 'CBCS', unit: 'TỔ CSTT', group: 'B', status: 'active' },
+  { id: 'st-b11', name: 'Đinh Đức Thắng', role: 'CBCS', unit: 'TỔ CSTT', group: 'B', status: 'active' },
+  { id: 'st-b12', name: 'Nguyễn Thanh Tuyền', role: 'CBCS', unit: 'TỔ CSTT', group: 'B', status: 'active' },
+
+  { id: 'st-b13', name: 'Trần Trọng Hiếu', role: 'CBCS', unit: 'Tổ CSKV', group: 'B', status: 'active' },
+  { id: 'st-b14', name: 'Nguyễn Thế Xương', role: 'CBCS', unit: 'Tổ An ninh', group: 'B', status: 'active' },
+  { id: 'st-b15', name: 'Ngô Thiệu Đức', role: 'CBCS', unit: 'Tổ CSKV', group: 'B', status: 'active' },
+  { id: 'st-b16', name: 'Đinh Ngọc Tú', role: 'CBCS', unit: 'Tổ CSKV', group: 'B', status: 'active' },
+  { id: 'st-b17', name: 'Đỗ Việt Trung', role: 'CBCS', unit: 'Tổ CSKV', group: 'B', status: 'active' },
+  { id: 'st-b18', name: 'Đặng Văn Trọng', role: 'CBCS', unit: 'Tổ CSKV', group: 'B', status: 'active' },
+  { id: 'st-b19', name: 'Nguyễn Ngọc Thủy', role: 'CBCS', unit: 'Tổ CSKV', group: 'B', status: 'active' },
+
+  { id: 'st-b20', name: 'Nguyễn Trường Sơn', role: 'CBCS', unit: 'Tổ Tổng Hợp', group: 'B', status: 'active' },
+  { id: 'st-b21', name: 'Phạm Trọng Nghĩa', role: 'CBCS', unit: 'Tổ Tổng Hợp', group: 'B', status: 'active' },
+
+  // --- GROUP C (Ngày 2, 5, 8, 11, 14, 17, 20, 23, 26, 29) ---
+  { id: 'st-c1', name: 'Đặng Quang Hiệp', role: 'CBCS', unit: 'TỔ CSHS', group: 'C', status: 'active' },
+  { id: 'st-c2', name: 'Nguyễn Văn Duyên', role: 'CBCS', unit: 'TỔ CSHS', group: 'C', status: 'active' },
+  { id: 'st-c3', name: 'Đỗ Trường Giang', role: 'CBCS', unit: 'TỔ CSHS', group: 'C', status: 'active' },
+  { id: 'st-c4', name: 'Nguyễn Thanh Dương', role: 'CBCS', unit: 'TỔ CSHS', group: 'C', status: 'active' },
+  { id: 'st-c5', name: 'Tăng Văn Công', role: 'CBCS', unit: 'TỔ CSHS', group: 'C', status: 'active' },
+  { id: 'st-c6', name: 'Đinh Đại Đường', role: 'CBCS', unit: 'TỔ CSHS', group: 'C', status: 'active' },
+  { id: 'st-c7', name: 'Nguyễn Chu Tiến', role: 'CBCS', unit: 'TỔ CSHS', group: 'C', status: 'active' },
+  { id: 'st-c8', name: 'Lâm Xuân Tùng', role: 'CBCS', unit: 'TỔ CSHS', group: 'C', status: 'active' },
+
+  { id: 'st-c9', name: 'Đặng Quang Vinh', role: 'CBCS', unit: 'TỔ CSTT', group: 'C', status: 'active' },
+  { id: 'st-c10', name: 'Nguyễn Văn Linh', role: 'CBCS', unit: 'TỔ CSTT', group: 'C', status: 'active' },
+  { id: 'st-c11', name: 'Nguyễn Quốc Hưng', role: 'CBCS', unit: 'TỔ CSTT', group: 'C', status: 'active' },
+  { id: 'st-c12', name: 'Nguyễn Quốc Huy', role: 'CBCS', unit: 'TỔ CSTT', group: 'C', status: 'active' },
+  { id: 'st-c13', name: 'Nguyễn Xuân Đài', role: 'CBCS', unit: 'TỔ CSTT', group: 'C', status: 'active' },
+
+  { id: 'st-c14', name: 'Nguyễn Đức Phương', role: 'CBCS', unit: 'TỔ CSKV', group: 'C', status: 'active' },
+  { id: 'st-c15', name: 'Phạm Nguyên Khánh', role: 'CBCS', unit: 'TỔ CSKV', group: 'C', status: 'active' },
+  { id: 'st-c16', name: 'Nguyễn Xuân Trường', role: 'CBCS', unit: 'TỔ CSKV', group: 'C', status: 'active' },
+  { id: 'st-c17', name: 'Vũ Đình Dũng', role: 'CBCS', unit: 'TỔ CSKV', group: 'C', status: 'active' },
+  { id: 'st-c18', name: 'Nguyễn Tiến Mạnh', role: 'CBCS', unit: 'TỔ CSKV', group: 'C', status: 'active' },
+  { id: 'st-c19', name: 'Đoàn Đình Tùng', role: 'CBCS', unit: 'TỔ CSKV', group: 'C', status: 'active' },
+  { id: 'st-c20', name: 'Nguyễn Đức Tuân', role: 'CBCS', unit: 'TỔ CSKV', group: 'C', status: 'active' },
+
+  { id: 'st-c21', name: 'Trần Đức Quý', role: 'CBCS', unit: 'Tổ Tổng Hợp', group: 'C', status: 'active' },
+  { id: 'st-c22', name: 'Trần Đức Hoàng Anh', role: 'CBCS', unit: 'Tổ Tổng Hợp', group: 'C', status: 'active' },
+  { id: 'st-c23', name: 'Nguyễn Anh Tuân', role: 'CBCS', unit: 'Tổ Tổng Hợp', group: 'C', status: 'active' },
+];
+
+const GENERAL_STAFF = {
+  id: 'st-mai-anh',
+  name: 'Nguyễn Mai Anh',
+  unit: 'Tổ Tổng Hợp',
+  role: 'Trực ban hành chính cố định'
+};
+
+const COMMANDERS_LIST = [
+  { id: 'cmd-1', name: 'Trung tá Đỗ Xuân Đức', title: 'Trưởng CAX' },
+  { id: 'cmd-2', name: 'Trung tá Phùng Tuấn Anh', title: 'P. Trưởng CAX' },
+  { id: 'cmd-3', name: 'Trung tá Phạm Văn Quý', title: 'P. Trưởng CAX' },
+  { id: 'cmd-4', name: 'Thiếu tá Lê Văn Thủy', title: 'P. Trưởng CAX' },
+  { id: 'cmd-5', name: 'Thiếu tá Đoàn Duy Thành', title: 'Phó Trưởng CAX' },
+  { id: 'cmd-6', name: 'Thiếu tá Đinh Hồng Đức', title: 'P. Trưởng CAX' }
+];
+
+const SHIFTS_WEEKDAY = [
+  { id: 'wf-1', name: 'Trực Ca 1', code: '08h00-12h00', isFixedAdmin: true },
+  { id: 'wf-2', name: 'Trực Ca 2', code: '12h00-14h00', isTHonly: true },
+  { id: 'wf-3', name: 'Trực Ca 3', code: '14h00-17h00', isFixedAdmin: true },
+  { id: 'wf-4', name: 'Trực ngoài giờ 1', code: '17h00-21h00', isExtra: true },
+  { id: 'wf-5', name: 'Trực ngoài giờ 2', code: '21h00-01h00', isExtra: true, isNight: true },
+  { id: 'wf-6', name: 'Trực ngoài giờ 3', code: '01h00-05h00', isExtra: true, isNight: true },
+  { id: 'wf-7', name: 'Trực ngoài giờ 4', code: '05h00-08h00', isExtra: true, isNight: true }
+];
+
+const SHIFTS_WEEKEND = [
+  { id: 'we-1', name: 'Ca 1', code: '08h00-12h00' },
+  { id: 'we-2', name: 'Ca 2', code: '12h00-16h00' },
+  { id: 'we-3', name: 'Ca 3', code: '16h00-20h00' },
+  { id: 'we-4', name: 'Ca 4', code: '20h00-00h00', isNight: true },
+  { id: 'we-5', name: 'Ca 5', code: '00h00-04h00', isNight: true },
+  { id: 'we-6', name: 'Ca 6', code: '04h00-08h00', isNight: true }
+];
+
+const INITIAL_STATUSES = [
+  { code: 'active', name: 'Sẵn sàng trực', isEligible: true, color: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+  { code: 'studying', name: 'Đi học', isEligible: false, color: 'bg-indigo-100 text-indigo-800 border-indigo-300' },
+  { code: 'mechanic', name: 'Cơ động', isEligible: false, color: 'bg-blue-100 text-blue-800 border-blue-300' },
+  { code: 'leave', name: 'Nghỉ phép', isEligible: false, color: 'bg-rose-100 text-rose-800 border-rose-300' }
+];
+
+// Mock leave timeframe data for Bát Tràng Pro (v2.6)
+const INITIAL_LEAVES = [
+  { id: 'lv-1', staffId: 'st-a1', startDate: '2026-06-15', endDate: '2026-06-17', reason: 'Nghỉ phép điều dưỡng năm' },
+  { id: 'lv-2', staffId: 'st-b8', startDate: '2026-06-19', endDate: '2026-06-20', reason: 'Giải quyết việc gia đình đột xuất' }
+];
+
+// Helper to calculate the Monday date of any given date
+const getMondayOfDate = (date) => {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Adjust when Sunday
+  return new Date(d.setDate(diff));
+};
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('daily-slicer');
+  const [staffList, setStaffList] = useState(INITIAL_STAFF);
+  
+  // INFINITE TIME STATE (Monday of the currently selected week)
+  const [selectedStartDate, setSelectedStartDate] = useState('2026-06-15');
+  const [selectedDateStr, setSelectedDateStr] = useState('2026-06-15');
+  
+  const [copiedNotification, setCopiedNotification] = useState(false);
+  const [solveNotification, setSolveNotification] = useState('');
+  
+  // Custom status configurations
+  const [statuses, setStatuses] = useState(INITIAL_STATUSES);
+  
+  // LEAVE TIMEFRAME STATE (New in v2.6)
+  const [leaves, setLeaves] = useState(INITIAL_LEAVES);
+
+  // Leave Form Fields
+  const [leaveStaffId, setLeaveStaffId] = useState('st-a1');
+  const [leaveStartDate, setLeaveStartDate] = useState('2026-06-15');
+  const [leaveEndDate, setLeaveEndDate] = useState('2026-06-17');
+  const [leaveReason, setLeaveReason] = useState('');
+  
+  // Custom group configuration overrides mapped by Date
+  const [groupConfig, setGroupConfig] = useState({});
+
+  // Custom commander config overrides mapped by Date
+  const [commanderConfig, setCommanderConfig] = useState({});
+
+  // State for creating/editing staff members
+  const [addStaffName, setAddStaffName] = useState('');
+  const [addStaffUnit, setAddStaffUnit] = useState('TỔ CSHS');
+  const [addStaffGroup, setAddStaffGroup] = useState('A');
+  const [editingStaffId, setEditingStaffId] = useState(null);
+  const [editStaffName, setEditStaffName] = useState('');
+  const [editStaffUnit, setEditStaffUnit] = useState('TỔ CSHS');
+  const [editStaffGroup, setEditStaffGroup] = useState('A');
+  const [staffToDeleteId, setStaffToDeleteId] = useState(null);
+
+  // State for creating a new custom status
+  const [newStatusCode, setNewStatusCode] = useState('');
+  const [newStatusName, setNewStatusName] = useState('');
+  const [newStatusEligible, setNewStatusEligible] = useState(false);
+  const [newStatusColor, setNewStatusColor] = useState('bg-amber-100 text-amber-800 border-amber-300');
+
+  // Custom tasks assigned manually
+  const [customNotes, setCustomNotes] = useState({});
+
+  // Core Schedule State mapped by Date String
+  const [schedule, setSchedule] = useState({});
+
+  // Deterministic fallback for Commander based on a continuous 5-person rotation from Monday June 15, 2026
+  const getDefaultCommanderForDate = (dateStr) => {
+    const d = new Date(dateStr);
+    const baseDate = new Date('2026-06-15');
+    const diffTime = d.getTime() - baseDate.getTime();
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    
+    let cmdIndex = diffDays % 5;
+    if (cmdIndex < 0) cmdIndex += 5;
+    
+    const COMMANDERS_ROTATION = [
+      'Trung tá Phùng Tuấn Anh (P. Trưởng CAX)',
+      'Thiếu tá Đinh Hồng Đức (P. Trưởng CAX)',
+      'Thiếu tá Lê Văn Thủy (P. Trưởng CAX)',
+      'Trung tá Phạm Văn Quý (P. Trưởng CAX)',
+      'Thiếu tá Đoàn Duy Thành (Phó Trưởng CAX)'
+    ];
+    return COMMANDERS_ROTATION[cmdIndex];
+  };
+
+  // Generate dynamic 7 days of the currently selected week (v2.4 infinite)
+  const weekDays = useMemo(() => {
+    const start = new Date(selectedStartDate);
+    const labels = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
+    
+    return Array.from({ length: 7 }).map((_, idx) => {
+      const d = new Date(start);
+      d.setDate(start.getDate() + idx);
+      const dateStr = d.toISOString().split('T')[0];
+      const dayNum = String(d.getDate()).padStart(2, '0');
+      const monthStr = String(d.getMonth() + 1).padStart(2, '0');
+      
+      // Calculate deterministic default Group A, B, C rotation starting June 15, 2026 (Group A)
+      const baseDate = new Date('2026-06-15');
+      const diffTime = d.getTime() - baseDate.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      
+      let grpIndex = diffDays % 3;
+      if (grpIndex < 0) grpIndex += 3;
+      const defaultGrp = ['A', 'B', 'C'][grpIndex];
+      
+      return {
+        dateStr,
+        label: labels[idx],
+        dayNum,
+        monthStr,
+        year: d.getFullYear(),
+        group: groupConfig[dateStr] || defaultGrp
+      };
+    });
+  }, [selectedStartDate, groupConfig]);
+
+  // Generate readable label for the current week
+  const currentWeekLabel = useMemo(() => {
+    const start = new Date(selectedStartDate);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    
+    const format = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    return `Tuần từ ngày ${format(start)} đến ngày ${format(end)}`;
+  }, [selectedStartDate]);
+
+  // Snaps any chosen date picker change to its Monday
+  const handleDatePickerChange = (e) => {
+    if (!e.target.value) return;
+    const selectedDate = new Date(e.target.value);
+    const monday = getMondayOfDate(selectedDate);
+    const mondayStr = monday.toISOString().split('T')[0];
+    
+    setSelectedStartDate(mondayStr);
+    setSelectedDateStr(e.target.value);
+  };
+
+  // Navigates week-by-week
+  const handleNavigateWeek = (offset) => {
+    const current = new Date(selectedStartDate);
+    current.setDate(current.getDate() + offset * 7);
+    const mondayStr = current.toISOString().split('T')[0];
+    
+    setSelectedStartDate(mondayStr);
+    
+    // Maintain same day of week for selectedDateStr
+    const prevSelected = new Date(selectedDateStr);
+    const dayOfWeekOffset = (prevSelected.getDay() === 0 ? 7 : prevSelected.getDay()) - 1; // 0-6 (Mon-Sun)
+    
+    const nextSelected = new Date(current);
+    nextSelected.setDate(current.getDate() + dayOfWeekOffset);
+    setSelectedDateStr(nextSelected.toISOString().split('T')[0]);
+  };
+
+  // Sync selected date metadata
+  const selectedDayMeta = useMemo(() => {
+    return weekDays.find(d => d.dateStr === selectedDateStr) || weekDays[0];
+  }, [selectedDateStr, weekDays]);
+
+  // Determine shifts config based on weekday vs weekend
+  const getShiftsForDay = (dateStr) => {
+    const d = weekDays.find(x => x.dateStr === dateStr);
+    if (!d) return SHIFTS_WEEKDAY;
+    return (d.label === 'Thứ 7' || d.label === 'Chủ Nhật') ? SHIFTS_WEEKEND : SHIFTS_WEEKDAY;
+  };
+
+  // Helper to determine if an officer is on leave during a given date string (New in v2.6)
+  const isOfficerOnLeave = (staffId, dateStr) => {
+    return leaves.some(leave => 
+      leave.staffId === staffId && 
+      dateStr >= leave.startDate && 
+      dateStr <= leave.endDate
+    );
+  };
+
+  // Run solver immediately on mount and whenever relevant configurations change
+  useEffect(() => {
+    runConstraintSolver();
+  }, [staffList, groupConfig, statuses, selectedStartDate, commanderConfig, leaves]);
+
+  // ==========================================
+  // 2. THE ADVANCED RE-CALCULATED SOLVER ALGORITHM (Enforcing leaves timeframe)
+  // ==========================================
+  const runConstraintSolver = () => {
+    let currentCounts = {};
+    staffList.forEach(s => {
+      currentCounts[s.id] = 0;
+    });
+
+    const newSchedule = {};
+
+    // Get all codes of statuses that are configured as on-duty eligible
+    const eligibleStatusCodes = statuses.filter(st => st.isEligible).map(st => st.code);
+
+    // Loop through the dynamic week days config
+    weekDays.forEach((day, dayIndex) => {
+      const dateStr = day.dateStr;
+      const isWeekend = day.label === 'Thứ 7' || day.label === 'Chủ Nhật';
+      const dayGroup = day.group;
+
+      // Filter eligible active staff belonging to this day's configured group, status eligible AND not on leave timeframe
+      const activeGroupStaff = staffList.filter(s => 
+        s.group === dayGroup && 
+        eligibleStatusCodes.includes(s.status) &&
+        !isOfficerOnLeave(s.id, dateStr)
+      );
+      const activeGroupCSHS = activeGroupStaff.filter(s => s.unit === 'TỔ CSHS');
+      const activeGroupTH = activeGroupStaff.filter(s => s.unit === 'Tổ Tổng Hợp');
+
+      newSchedule[dateStr] = {
+        commander: commanderConfig[dateStr] || getDefaultCommanderForDate(dateStr),
+        slots: {}
+      };
+
+      const dailyMainAssigned = new Set();
+      const dailyCriminalAssigned = new Set();
+      const previousNightStaff = dayIndex > 0 ? getNightStaff(newSchedule[weekDays[dayIndex - 1].dateStr]) : new Set();
+
+      const shifts = isWeekend ? SHIFTS_WEEKEND : SHIFTS_WEEKDAY;
+
+      // Pre-calculate CSHS criminal officer for Ca 3 (wf-3) and Ca 2 (wf-2) - both must be identical
+      let selectedCriminal_wf3 = null;
+      if (!isWeekend) {
+        const candidateCSHS_wf3 = activeGroupCSHS
+          .filter(c => c.id !== GENERAL_STAFF.id)
+          .sort((a, b) => (currentCounts[a.id] || 0) - (currentCounts[b.id] || 0));
+        selectedCriminal_wf3 = candidateCSHS_wf3[0] || activeGroupCSHS[0];
+        
+        if (selectedCriminal_wf3) {
+          dailyCriminalAssigned.add(selectedCriminal_wf3.id);
+          currentCounts[selectedCriminal_wf3.id] = (currentCounts[selectedCriminal_wf3.id] || 0) + 1;
+        }
+      }
+
+      // Solve shift assignments
+      shifts.forEach(shift => {
+        // Rule: Ca 1 ngày thường: Đ/c Nguyễn Mai Anh trực cố định + 1 CBCS CSHS trực ban hình sự
+        if (!isWeekend && shift.id === 'wf-1') {
+          const candidateCSHS_wf1 = activeGroupCSHS
+            .filter(c => c.id !== GENERAL_STAFF.id && c.id !== (selectedCriminal_wf3 ? selectedCriminal_wf3.id : ''))
+            .sort((a, b) => (currentCounts[a.id] || 0) - (currentCounts[b.id] || 0));
+          const selectedCriminal_wf1 = candidateCSHS_wf1[0] || activeGroupCSHS.filter(c => c.id !== (selectedCriminal_wf3 ? selectedCriminal_wf3.id : ''))[0] || activeGroupCSHS[0];
+
+          newSchedule[dateStr].slots[shift.id] = {
+            mainId: 'st-mai-anh',
+            mainName: GENERAL_STAFF.name,
+            mainUnit: GENERAL_STAFF.unit,
+            criminalId: selectedCriminal_wf1 ? selectedCriminal_wf1.id : '',
+            criminalName: selectedCriminal_wf1 ? selectedCriminal_wf1.name : 'Chưa phân công'
+          };
+
+          if (selectedCriminal_wf1) {
+            dailyCriminalAssigned.add(selectedCriminal_wf1.id);
+            currentCounts[selectedCriminal_wf1.id] = (currentCounts[selectedCriminal_wf1.id] || 0) + 1;
+          }
+        }
+        // Rule: Ca 3 ngày thường: Đ/c Nguyễn Mai Anh trực cố định + 1 CBCS CSHS trùng với Ca 2
+        else if (!isWeekend && shift.id === 'wf-3') {
+          newSchedule[dateStr].slots[shift.id] = {
+            mainId: 'st-mai-anh',
+            mainName: GENERAL_STAFF.name,
+            mainUnit: GENERAL_STAFF.unit,
+            criminalId: selectedCriminal_wf3 ? selectedCriminal_wf3.id : '',
+            criminalName: selectedCriminal_wf3 ? selectedCriminal_wf3.name : 'Chưa phân công'
+          };
+        }
+        // Rule: Ca 12h-14h ngày thường: 01 CBCS Tổ Tổng Hợp trực xoay vòng, trực ban hình sự trùng Ca 3
+        else if (!isWeekend && shift.id === 'wf-2') {
+          const candidateTH = activeGroupTH
+            .filter(t => !dailyMainAssigned.has(t.id) && !previousNightStaff.has(t.id))
+            .sort((a, b) => (currentCounts[a.id] || 0) - (currentCounts[b.id] || 0));
+
+          const selectedTH = candidateTH[0] || activeGroupStaff
+            .filter(s => !dailyMainAssigned.has(s.id))
+            .sort((a, b) => (currentCounts[a.id] || 0) - (currentCounts[b.id] || 0))[0];
+
+          newSchedule[dateStr].slots[shift.id] = {
+            mainId: selectedTH ? selectedTH.id : '',
+            mainName: selectedTH ? selectedTH.name : 'Chưa phân công',
+            mainUnit: selectedTH ? selectedTH.unit : '',
+            criminalId: selectedCriminal_wf3 ? selectedCriminal_wf3.id : '',
+            criminalName: selectedCriminal_wf3 ? selectedCriminal_wf3.name : 'Chưa phân công'
+          };
+
+          if (selectedTH) {
+            dailyMainAssigned.add(selectedTH.id);
+            currentCounts[selectedTH.id] = (currentCounts[selectedTH.id] || 0) + 1;
+          }
+        }
+        // Regular Extra Shifts and Weekend Shifts (Require 1 Main Officer + 1 CSHS Criminal duty)
+        else {
+          let candidatesMain = activeGroupStaff
+            .filter(s => !dailyMainAssigned.has(s.id) && !dailyCriminalAssigned.has(s.id));
+
+          // Night duty constraint
+          if (shift.id === 'wf-4' || shift.id === 'we-1') {
+            candidatesMain = candidatesMain.filter(s => !previousNightStaff.has(s.id));
+          }
+
+          candidatesMain = candidatesMain.sort((a, b) => (currentCounts[a.id] || 0) - (currentCounts[b.id] || 0));
+          const selectedMain = candidatesMain[0] || activeGroupStaff[0];
+
+          // Select Criminal Duty Officer from group's active CSHS
+          const candidatesCriminal = activeGroupCSHS
+            .filter(c => 
+              !dailyCriminalAssigned.has(c.id) && 
+              c.id !== (selectedMain ? selectedMain.id : '') && 
+              !dailyMainAssigned.has(c.id)
+            )
+            .sort((a, b) => (currentCounts[a.id] || 0) - (currentCounts[b.id] || 0));
+
+          const selectedCriminal = candidatesCriminal[0] || activeGroupCSHS[0];
+
+          newSchedule[dateStr].slots[shift.id] = {
+            mainId: selectedMain ? selectedMain.id : '',
+            mainName: selectedMain ? selectedMain.name : 'Chưa phân công',
+            mainUnit: selectedMain ? selectedMain.unit : '',
+            criminalId: selectedCriminal ? selectedCriminal.id : '',
+            criminalName: selectedCriminal ? selectedCriminal.name : 'Chưa phân công'
+          };
+
+          if (selectedMain) {
+            dailyMainAssigned.add(selectedMain.id);
+            currentCounts[selectedMain.id] = (currentCounts[selectedMain.id] || 0) + 1;
+          }
+
+          if (selectedCriminal) {
+            dailyCriminalAssigned.add(selectedCriminal.id);
+            currentCounts[selectedCriminal.id] = (currentCounts[selectedCriminal.id] || 0) + 1;
+          }
+        }
+      });
+    });
+
+    setSchedule(newSchedule);
+  };
+
+  // Helper to extract staff on duty during night shifts
+  const getNightStaff = (daySchedule) => {
+    const nightSet = new Set();
+    if (!daySchedule) return nightSet;
+    Object.keys(daySchedule.slots).forEach(slotId => {
+      const slot = daySchedule.slots[slotId];
+      const isNight = slotId.includes('5') || slotId.includes('6') || slotId.includes('7') || slotId.includes('we-4') || slotId.includes('we-5') || slotId.includes('we-6');
+      if (isNight) {
+        if (slot.mainId) nightSet.add(slot.mainId);
+        if (slot.criminalId) nightSet.add(slot.criminalId);
+      }
+    });
+    return nightSet;
+  };
+
+  // Handle Manual shift override (linked for Ca 2 & Ca 3 to keep them identical)
+  const handleOverrideShift = (dateStr, shiftId, type, officerId) => {
+    setSchedule(prev => {
+      const updated = { ...prev };
+      if (!updated[dateStr]) return prev;
+      
+      const officer = staffList.find(s => s.id === officerId) || (officerId === 'st-mai-anh' ? GENERAL_STAFF : null);
+      if (!officer) return prev;
+
+      if (type === 'main') {
+        updated[dateStr].slots[shiftId] = {
+          ...updated[dateStr].slots[shiftId],
+          mainId: officer.id,
+          mainName: officer.name,
+          mainUnit: officer.unit
+        };
+      } else {
+        // If overriding criminal duty on wf-2 or wf-3, update BOTH to maintain the sync requirement
+        if (shiftId === 'wf-2' || shiftId === 'wf-3') {
+          const linkedShifts = ['wf-2', 'wf-3'];
+          linkedShifts.forEach(shId => {
+            updated[dateStr].slots[shId] = {
+              ...updated[dateStr].slots[shId],
+              criminalId: officer.id,
+              criminalName: officer.name
+            };
+          });
+        } else {
+          updated[dateStr].slots[shiftId] = {
+            ...updated[dateStr].slots[shiftId],
+            criminalId: officer.id,
+            criminalName: officer.name
+          };
+        }
+      }
+      return updated;
+    });
+  };
+
+  // Add staff member
+  const handleAddStaff = (e) => {
+    e.preventDefault();
+    if (!addStaffName.trim()) return;
+
+    const newStaff = {
+      id: `st-${Date.now()}`,
+      name: addStaffName.trim(),
+      role: 'CBCS',
+      unit: addStaffUnit,
+      group: addStaffGroup,
+      status: 'active'
+    };
+
+    setStaffList(prev => [...prev, newStaff]);
+    setAddStaffName('');
+    setSolveNotification('🎉 Đã thêm cán bộ chiến sĩ mới thành công!');
+    setTimeout(() => setSolveNotification(''), 4000);
+  };
+
+  // Enable Editing state for a staff member
+  const handleStartEditStaff = (staff) => {
+    setEditingStaffId(staff.id);
+    setEditStaffName(staff.name);
+    setEditStaffUnit(staff.unit);
+    setEditStaffGroup(staff.group);
+  };
+
+  // Save staff edits
+  const handleSaveStaffEdit = (id) => {
+    if (!editStaffName.trim()) return;
+
+    setStaffList(prev => prev.map(s => s.id === id ? {
+      ...s,
+      name: editStaffName.trim(),
+      unit: editStaffUnit,
+      group: editStaffGroup
+    } : s));
+
+    setEditingStaffId(null);
+    setSolveNotification('🎉 Đã cập nhật thông tin cán bộ chiến sĩ!');
+    setTimeout(() => setSolveNotification(''), 4000);
+  };
+
+  // Delete staff member safely
+  const handleConfirmDeleteStaff = (id) => {
+    setStaffList(prev => prev.filter(s => s.id !== id));
+    setStaffToDeleteId(null);
+    setSolveNotification('🗑️ Đã loại biên chế cán bộ khỏi lực lượng!');
+    setTimeout(() => setSolveNotification(''), 4000);
+  };
+
+  // Add Leave request (New in v2.6)
+  const handleAddLeave = (e) => {
+    e.preventDefault();
+    if (!leaveStaffId || !leaveStartDate || !leaveEndDate) return;
+
+    if (leaveStartDate > leaveEndDate) {
+      setSolveNotification('⚠️ Ngày bắt đầu không thể sau ngày kết thúc!');
+      setTimeout(() => setSolveNotification(''), 4000);
+      return;
+    }
+
+    const newLeave = {
+      id: `lv-${Date.now()}`,
+      staffId: leaveStaffId,
+      startDate: leaveStartDate,
+      endDate: leaveEndDate,
+      reason: leaveReason.trim() || 'Nghỉ phép thường lệ'
+    };
+
+    setLeaves(prev => [...prev, newLeave]);
+    setLeaveReason('');
+    setSolveNotification('📅 Đã phê duyệt và áp dụng mốc thời gian nghỉ phép!');
+    setTimeout(() => setSolveNotification(''), 4000);
+  };
+
+  // Delete Leave request (New in v2.6)
+  const handleDeleteLeave = (id) => {
+    setLeaves(prev => prev.filter(l => l.id !== id));
+    setSolveNotification('🗑️ Đã xóa lịch nghỉ phép và tái lập ca trực!');
+    setTimeout(() => setSolveNotification(''), 4000);
+  };
+
+  // Get current day's assignments
+  const currentDayData = useMemo(() => {
+    return schedule[selectedDateStr] || { commander: 'Chưa rõ', slots: {} };
+  }, [schedule, selectedDateStr]);
+
+  // Compute shift statistics for active leaderboard
+  const staffStats = useMemo(() => {
+    const stats = {};
+    staffList.forEach(s => {
+      stats[s.id] = { total: 0, main: 0, criminal: 0 };
+    });
+    stats[GENERAL_STAFF.id] = { total: 0, main: 0, criminal: 0 };
+
+    Object.keys(schedule).forEach(dateStr => {
+      const dayData = schedule[dateStr];
+      if (dayData && dayData.slots) {
+        Object.keys(dayData.slots).forEach(slotId => {
+          const slot = dayData.slots[slotId];
+          if (slot.mainId && stats[slot.mainId]) {
+            stats[slot.mainId].total += 1;
+            stats[slot.mainId].main += 1;
+          }
+          if (slot.criminalId && stats[slot.criminalId]) {
+            stats[slot.criminalId].total += 1;
+            stats[slot.criminalId].criminal += 1;
+          }
+        });
+      }
+    });
+    return stats;
+  }, [schedule, staffList]);
+
+  // ==========================================
+  // 3. GENERATE FORMATTED ZALO MESSAGE TEXT
+  // ==========================================
+  const generatedShareText = useMemo(() => {
+    const dMeta = selectedDayMeta;
+    const isWeekend = dMeta.label === 'Thứ 7' || dMeta.label === 'Chủ Nhật';
+    const commanderName = currentDayData.commander;
+    const shifts = isWeekend ? SHIFTS_WEEKEND : SHIFTS_WEEKDAY;
+
+    let text = `🚔 *CÔNG AN XÃ BÁT TRÀNG - LỊCH TRỰC BAN NGÀY*\n`;
+    text += `📅 *${dMeta.label.toUpperCase()} (${dMeta.dayNum}/${dMeta.monthStr}/${dMeta.year})* - Nhóm trực: *Nhóm ${dMeta.group}*\n`;
+    text += `━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+    text += `👤 *CHỈ HUY TRỰC:* ${commanderName}\n\n`;
+
+    if (!isWeekend) {
+      text += `🏢 *TIẾP DÂN VỀ CƯ TRÚ:* Đ/c Hồng Hạnh - Anh Tuân - Thu Hường (Hành chính)\n`;
+      text += `🚗 *ĐĂNG KÝ PHƯƠNG TIỆN:* Đ/c Thanh Tuyền - Thanh Bình - Quang Vinh (Hành chính)\n\n`;
+    }
+
+    text += `📍 *CHI TIẾT PHÂN CA BAN TRỰC:*\n`;
+
+    shifts.forEach(sh => {
+      const slot = currentDayData.slots?.[sh.id] || { mainName: 'Chưa phân', criminalName: 'Chưa phân' };
+      const noteSuffix = customNotes[`${selectedDateStr}-${sh.id}`] ? ` [Lưu ý: ${customNotes[`${selectedDateStr}-${sh.id}`]}]` : '';
+
+      text += `⏱ *${sh.code}* (${sh.name}):\n`;
+      text += `  ➔ 👮‍♂️ Trực chính: *${slot.mainName}* ${slot.mainUnit ? `(${slot.mainUnit})` : ''}\n`;
+      
+      if (slot.criminalName && slot.criminalName !== 'Chưa phân công') {
+        text += `  ➔ 🛡 Trực ban hình sự: *${slot.criminalName}*\n`;
+      }
+      if (noteSuffix) {
+        text += `  ➔ 📝 ${noteSuffix}\n`;
+      }
+      text += `\n`;
+    });
+
+    text += `━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    text += `⚠️ *LƯU Ý CBCS:* \n`;
+    text += `- Trực ban nghiêm túc, mang mặc đúng điều lệnh CAND.\n`;
+    text += `- Ký bàn giao sổ ghi chép đầy đủ trước khi rời ca.\n`;
+    text += `- Tổ An ninh, CSKV ứng trực UBND xã Kim Đức cũ khi không trực tại Thôn Giang Cao.\n`;
+    text += `- Chúc toàn thể đồng chí ngày làm việc an toàn, hiệu quả! 🚀`;
+
+    return text;
+  }, [selectedDateStr, currentDayData, selectedDayMeta, customNotes]);
+
+  // Handle standard Copy Action
+  const handleCopyToClipboard = () => {
+    const textarea = document.createElement('textarea');
+    textarea.value = generatedShareText;
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      setCopiedNotification(true);
+      setTimeout(() => setCopiedNotification(false), 2000);
+    } catch (err) {
+      console.error('Không thể sao chép', err);
+    }
+    document.body.removeChild(textarea);
+  };
+
+  // Toggle staff status
+  const handleToggleStatus = (id, newStatus) => {
+    setStaffList(prev => prev.map(s => s.id === id ? { ...s, status: newStatus } : s));
+  };
+
+  // Add custom status to list
+  const handleAddCustomStatus = (e) => {
+    e.preventDefault();
+    if (!newStatusCode || !newStatusName) return;
+
+    if (statuses.some(s => s.code === newStatusCode.trim().toLowerCase())) {
+      setSolveNotification('⚠️ Mã trạng thái này đã tồn tại!');
+      setTimeout(() => setSolveNotification(''), 4000);
+      return;
+    }
+
+    const nextStatus = {
+      code: newStatusCode.trim().toLowerCase(),
+      name: newStatusName,
+      isEligible: newStatusEligible,
+      color: newStatusColor
+    };
+
+    setStatuses([...statuses, nextStatus]);
+    setNewStatusCode('');
+    setNewStatusName('');
+    setNewStatusEligible(false);
+  };
+
+  // Delete dynamic custom status
+  const handleDeleteStatus = (code) => {
+    if (code === 'active') {
+      return;
+    }
+    setStaffList(prev => prev.map(s => s.status === code ? { ...s, status: 'active' } : s));
+    setStatuses(statuses.filter(s => s.code !== code));
+  };
+
+  // Change specific date's group assignment
+  const handleUpdateGroupAssignment = (dateStr, nextGroup) => {
+    setGroupConfig(prev => ({
+      ...prev,
+      [dateStr]: nextGroup
+    }));
+  };
+
+  // ==========================================
+  // 4. PRINTABLE SIGNATURE-READY PDF GENERATOR
+  // ==========================================
+  const handleExportPDF = () => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      setSolveNotification("⚠️ Vui lòng cho phép mở Pop-up để tải bản in ký duyệt!");
+      setTimeout(() => setSolveNotification(''), 5000);
+      return;
+    }
+
+    // Prepare table structure data
+    const weekdayDays = weekDays.filter(day => day.label !== 'Thứ 7' && day.label !== 'Chủ Nhật');
+    const weekendDays = weekDays.filter(day => day.label === 'Thứ 7' || day.label === 'Chủ Nhật');
+
+    // Generate table rows dynamically
+    let weekdayRowsHtml = '';
+    weekdayDays.forEach(day => {
+      const daySchedule = schedule[day.dateStr] || { slots: {} };
+      weekdayRowsHtml += `
+        <tr>
+          <td class="bold bg-gray font-serif text-center">${day.label}<br>${day.dayNum}/${day.monthStr}</td>
+          <td class="font-serif text-center">${daySchedule.commander || ''}</td>
+          ${SHIFTS_WEEKDAY.map(sh => {
+            const slot = daySchedule.slots[sh.id] || { mainName: 'Chưa phân', criminalName: '' };
+            let display = `<strong>${slot.mainName}</strong>`;
+            if (slot.criminalName && slot.criminalName !== 'Chưa phân công') {
+              display += `<div class="sub-officer">Hình sự: ${slot.criminalName}</div>`;
+            }
+            return `<td class="text-xs text-center font-serif">${display}</td>`;
+          }).join('')}
+        </tr>
+      `;
+    });
+
+    let weekendRowsHtml = '';
+    weekendDays.forEach(day => {
+      const daySchedule = schedule[day.dateStr] || { slots: {} };
+      weekendRowsHtml += `
+        <tr>
+          <td class="bold bg-gray font-serif text-center">${day.label}<br>${day.dayNum}/${day.monthStr}</td>
+          <td class="font-serif text-center">${daySchedule.commander || ''}</td>
+          ${SHIFTS_WEEKEND.map(sh => {
+            const slot = daySchedule.slots[sh.id] || { mainName: 'Chưa phân', criminalName: '' };
+            let display = `<strong>${slot.mainName}</strong>`;
+            if (slot.criminalName && slot.criminalName !== 'Chưa phân công') {
+              display += `<div class="sub-officer">Hình sự: ${slot.criminalName}</div>`;
+            }
+            return `<td class="text-xs text-center font-serif">${display}</td>`;
+          }).join('')}
+        </tr>
+      `;
+    });
+
+    // Inject beautifully structured printable HTML
+    printWindow.document.write(`
+      <html>
+        <head>
+          <title>Lịch Trực Tuần - Công An Xã Bát Tràng</title>
+          <style>
+            @media print {
+              @page {
+                size: A4 landscape;
+                margin: 0.8cm;
+              }
+              body {
+                -webkit-print-color-adjust: exact;
+              }
+            }
+            body {
+              font-family: "Times New Roman", Times, serif;
+              color: #000;
+              line-height: 1.3;
+              margin: 10px;
+              background-color: #fff;
+            }
+            .header-table {
+              width: 100%;
+              border-collapse: collapse;
+              border: none;
+              margin-bottom: 15px;
+            }
+            .header-table td {
+              border: none !important;
+              padding: 0 !important;
+            }
+            .title-doc {
+              text-align: center;
+              font-weight: bold;
+              font-size: 16px;
+              margin-top: 10px;
+              margin-bottom: 15px;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            }
+            .table-schedule {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 20px;
+            }
+            .table-schedule th, .table-schedule td {
+              border: 1px solid #000;
+              padding: 6px 4px;
+              vertical-align: middle;
+            }
+            .table-schedule th {
+              background-color: #f2f2f2;
+              font-weight: bold;
+              font-size: 11px;
+              text-transform: uppercase;
+            }
+            .text-center {
+              text-align: center;
+            }
+            .bold {
+              font-weight: bold;
+            }
+            .bg-gray {
+              background-color: #fafafa;
+            }
+            .sub-officer {
+              font-size: 9.5px;
+              color: #444;
+              border-top: 1px dotted #ccc;
+              margin-top: 3px;
+              padding-top: 2px;
+            }
+            .section-title {
+              font-weight: bold;
+              font-size: 12px;
+              margin-top: 15px;
+              margin-bottom: 5px;
+              text-transform: uppercase;
+              color: #222;
+              border-left: 3px solid #000;
+              padding-left: 8px;
+            }
+            .footer-notes {
+              font-size: 10.5px;
+              margin-top: 15px;
+              padding-left: 15px;
+            }
+            .footer-notes li {
+              margin-bottom: 3px;
+            }
+            .signature-block {
+              width: 100%;
+              margin-top: 25px;
+              border-collapse: collapse;
+              border: none;
+            }
+            .signature-block td {
+              border: none !important;
+              width: 50%;
+              text-align: center;
+              vertical-align: top;
+              padding: 0 !important;
+            }
+            .sig-space {
+              height: 75px;
+            }
+            .stamp-placeholder {
+              border: 1px dashed #ccc;
+              width: 90px;
+              height: 90px;
+              border-radius: 50%;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 8px;
+              color: #999;
+              margin: 5px auto;
+            }
+          </style>
+        </head>
+        <body onload="window.print()">
+          
+          <!-- OFFICIAL LETTERHEAD -->
+          <table class="header-table">
+            <tr>
+              <td style="width: 45%; text-align: center;">
+                <span style="font-size: 11px; font-weight: bold; text-transform: uppercase;">CÔNG AN TP HÀ NỘI</span><br>
+                <span style="font-size: 12px; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 1px; display: inline-block;">CÔNG AN XÃ BÁT TRÀNG</span>
+              </td>
+              <td style="width: 55%; text-align: center;">
+                <span style="font-size: 11px; font-weight: bold; text-transform: uppercase;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</span><br>
+                <span style="font-size: 12px; font-weight: bold; border-bottom: 1px solid #000; padding-bottom: 1px; display: inline-block;">Độc lập - Tự do - Hạnh phúc</span>
+              </td>
+            </tr>
+          </table>
+
+          <div class="title-doc">
+            LỊCH TRỰC BAN CHỈ HUY VÀ CBCS PHÂN CA TUẦN<br>
+            <span style="font-size: 12px; font-weight: normal; text-transform: none;">(${currentWeekLabel})</span>
+          </div>
+
+          <!-- TABLE 1: WEEKDAY SCHEDULE -->
+          <div class="section-title">I. LỊCH TRỰC NGÀY THƯỜNG (THỨ 2 - THỨ 6)</div>
+          <table class="table-schedule">
+            <thead>
+              <tr>
+                <th style="width: 8%;">Thứ, Ngày</th>
+                <th style="width: 12%;">Trực Chỉ Huy</th>
+                <th style="width: 11%;">Ca 1<br>(08h-12h)</th>
+                <th style="width: 11%;">Ca 2<br>(12h-14h)</th>
+                <th style="width: 11%;">Ca 3<br>(14h-17h)</th>
+                <th style="width: 11%;">Ngoài giờ 1<br>(17h-21h)</th>
+                <th style="width: 11%;">Ngoài giờ 2<br>(21h-01h)</th>
+                <th style="width: 11%;">Ngoài giờ 3<br>(01h-05h)</th>
+                <th style="width: 14%;">Ngoài giờ 4<br>(05h-08h)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${weekdayRowsHtml}
+            </tbody>
+          </table>
+
+          <!-- TABLE 2: WEEKEND SCHEDULE -->
+          <div class="section-title" style="page-break-before: auto;">II. LỊCH TRỰC CUỐI TUẦN (THỨ 7 - CHỦ NHẬT)</div>
+          <table class="table-schedule">
+            <thead>
+              <tr>
+                <th style="width: 8%;">Thứ, Ngày</th>
+                <th style="width: 12%;">Trực Chỉ Huy</th>
+                <th style="width: 13%;">Ca 1<br>(08h-12h)</th>
+                <th style="width: 13%;">Ca 2<br>(12h-16h)</th>
+                <th style="width: 13%;">Ca 3<br>(16h-20h)</th>
+                <th style="width: 13%;">Ca 4<br>(20h-00h)</th>
+                <th style="width: 14%;">Ca 5<br>(00h-04h)</th>
+                <th style="width: 14%;">Ca 6<br>(04h-08h)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${weekendRowsHtml}
+            </tbody>
+          </table>
+
+          <!-- OPERATIONAL NOTES FOOTER -->
+          <div style="font-weight: bold; font-size: 11px; margin-top: 10px;">LƯU Ý NGHIỆP VỤ:</div>
+          <ul class="footer-notes">
+            <li>Cán bộ chiến sĩ trực ban phải mặc đúng điều lệnh Công an nhân dân, trực nghiêm túc tại Thôn Giang Cao.</li>
+            <li>Ghi chép và thực hiện bàn giao sổ trực ban đầy đủ, ký tá trước khi chuyển tiếp ca trực.</li>
+            <li>Cơ động, An ninh, CSKV ứng trực ngoài giờ đúng vị trí phân công trên địa bàn xã Bát Tràng.</li>
+          </ul>
+
+          <!-- SIGNATURE SECTIONS -->
+          <table class="signature-block">
+            <tr>
+              <td>
+                <span style="font-size: 12px; font-weight: bold; text-transform: uppercase;">NGƯỜI LẬP BIỂU LỊCH</span><br>
+                <span style="font-size: 11px; font-style: italic;">(Ký, ghi rõ họ tên)</span>
+                <div class="sig-space"></div>
+                <span style="font-size: 12px; font-weight: bold;">Nguyễn Mai Anh</span>
+              </td>
+              <td>
+                <span style="font-size: 11px; font-style: italic;">Bát Tràng, ngày 12 tháng 06 năm 2026</span><br>
+                <span style="font-size: 12px; font-weight: bold; text-transform: uppercase;">TRƯỞNG CÔNG AN XÃ</span><br>
+                <span style="font-size: 11px; font-style: italic;">(Ký tên, đóng dấu kiểm duyệt)</span>
+                <div class="stamp-placeholder">DẤU CÔNG AN XÃ</div>
+                <div class="sig-space" style="height: 15px;"></div>
+                <span style="font-size: 12px; font-weight: bold;">Trung tá Đỗ Xuân Đức</span>
+              </td>
+            </tr>
+          </table>
+
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 font-sans text-slate-800">
+      
+      {/* PROFESSIONAL POLICE THEMED HEADER WITH DYNAMIC EMBLEM */}
+      <header className="bg-gradient-to-r from-red-700 via-red-800 to-amber-700 text-white sticky top-0 z-40 shadow-md">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center space-x-3">
+            {/* DYNAMIC CAND LOGO IMAGE WITH SVG FALLBACK */}
+            <div className="relative h-14 w-14 shrink-0 bg-white rounded-full p-0.5 shadow-md border border-amber-300 flex items-center justify-center overflow-hidden">
+              <img 
+                src="Logo CAND.png" 
+                alt="Công An Hiệu" 
+                className="h-12 w-12 object-contain relative z-10" 
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  const svgNode = e.target.parentNode.querySelector('.fallback-badge');
+                  if (svgNode) svgNode.classList.remove('hidden');
+                }}
+              />
+              <svg className="fallback-badge hidden h-11 w-11 absolute z-0" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="45" fill="#facc15" />
+                <circle cx="50" cy="50" r="39" fill="#15803d" />
+                <circle cx="50" cy="50" r="29" fill="#dc2626" />
+                <polygon points="50,20 57,38 76,38 61,49 67,67 50,56 33,67 39,49 24,38 43,38" fill="#facc15" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight flex items-center gap-2">
+                Công An Xã Bát Tràng Pro
+                <span className="text-xs bg-amber-400 text-red-950 font-extrabold px-2 py-0.5 rounded-full">BẢN CẬP NHẬT v2.6</span>
+              </h1>
+              <p className="text-xs text-red-100 font-medium">Hệ thống lập lịch trực tuần tự động vô hạn năm 2026+ và tương lai</p>
+            </div>
+          </div>
+
+          {/* INFINITE TIME WEEK NAVIGATOR (Year 2026, 2027, 2028, and Beyond) */}
+          <div className="flex items-center space-x-2 bg-white/10 rounded-lg p-1.5 border border-white/20">
+            <button
+              onClick={() => handleNavigateWeek(-1)}
+              className="p-1 hover:bg-white/20 rounded text-white transition-all"
+              title="Tuần trước"
+            >
+              <ChevronLeft className="h-4.5 w-4.5" />
+            </button>
+
+            <div className="flex items-center space-x-1 px-2">
+              <span className="text-xs text-amber-300 font-bold whitespace-nowrap hidden sm:inline">Chọn tuần bằng ngày:</span>
+              <input 
+                type="date"
+                value={selectedDateStr}
+                onChange={handleDatePickerChange}
+                className="text-xs bg-red-900 text-white font-extrabold border-none rounded p-1.5 focus:ring-1 focus:ring-amber-400 cursor-pointer"
+              />
+            </div>
+
+            <button
+              onClick={() => handleNavigateWeek(1)}
+              className="p-1 hover:bg-white/20 rounded text-white transition-all"
+              title="Tuần sau"
+            >
+              <ChevronRight className="h-4.5 w-4.5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* TOP NOTIFICATIONS */}
+      {solveNotification && (
+        <div className="max-w-7xl mx-auto px-4 mt-4">
+          <div className="bg-emerald-500 text-white px-4 py-3 rounded-xl shadow-md flex items-center gap-2 font-medium text-sm animate-bounce">
+            <Sparkles className="h-5 w-5" />
+            {solveNotification}
+          </div>
+        </div>
+      )}
+
+      {/* CONFIRM DELETE MODAL (CUSTOM COMPONENT TO AVOID BROWSER POPUPS) */}
+      {staffToDeleteId && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 animate-in fade-in-50 zoom-in-95">
+            <div className="flex items-center space-x-3 text-red-600 mb-3">
+              <AlertTriangle className="h-6 w-6 shrink-0" />
+              <h3 className="text-base font-bold text-slate-900">Xác nhận loại biên chế?</h3>
+            </div>
+            <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+              Hành động này sẽ xóa vĩnh viễn cán bộ chiến sĩ **{staffList.find(s => s.id === staffToDeleteId)?.name}** ra khỏi danh sách quản lý. Tất cả lịch trực đã phân ca tự động trong tuần của đồng chí này sẽ được tái thiết lập lại cho người khác.
+            </p>
+            <div className="flex justify-end space-x-2">
+              <button
+                onClick={() => setStaffToDeleteId(null)}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-250 text-slate-700 text-xs font-bold rounded-xl transition-all"
+              >
+                Hủy bỏ
+              </button>
+              <button
+                onClick={() => handleConfirmDeleteStaff(staffToDeleteId)}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-red-100"
+              >
+                Xác nhận Xóa
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <main className="max-w-7xl mx-auto px-4 py-6">
+        
+        {/* ACTIVE TIME RANGE INDICATOR */}
+        <div className="bg-white border border-slate-200 rounded-xl px-5 py-3 mb-6 flex items-center justify-between flex-wrap gap-4 shadow-sm">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-red-50 text-red-700 rounded-lg">
+              <Calendar className="h-5 w-5" />
+            </div>
+            <div>
+              <span className="text-xs text-slate-400 font-bold block uppercase tracking-wider">Tuần trực hiện tại</span>
+              <strong className="text-sm text-slate-800">{currentWeekLabel}</strong>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-2 text-xs">
+            <span className="text-slate-500 font-semibold">Gợi ý chuyển tuần:</span>
+            <button 
+              onClick={() => handleNavigateWeek(-1)}
+              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 text-slate-700 font-bold"
+            >
+              ← Tuần trước
+            </button>
+            <button 
+              onClick={() => handleNavigateWeek(1)}
+              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 text-slate-700 font-bold"
+            >
+              Tuần sau →
+            </button>
+          </div>
+        </div>
+
+        {/* APP CONTROLLER TAB NAVIGATION */}
+        <div className="flex flex-wrap gap-2 border-b border-slate-300 pb-4 mb-6 items-center">
+          <button
+            onClick={() => setActiveTab('daily-slicer')}
+            className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              activeTab === 'daily-slicer'
+                ? 'bg-red-700 text-white shadow-md'
+                : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-300'
+            }`}
+          >
+            <Share2 className="h-4 w-4" />
+            <span>Cắt Lịch Ngày Trực</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('weekly-grid')}
+            className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              activeTab === 'weekly-grid'
+                ? 'bg-red-700 text-white shadow-md'
+                : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-300'
+            }`}
+          >
+            <Calendar className="h-4 w-4" />
+            <span>Lịch Tuần Tổng Hợp</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('staff-center')}
+            className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              activeTab === 'staff-center'
+                ? 'bg-red-700 text-white shadow-md'
+                : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-300'
+            }`}
+          >
+            <Users className="h-4 w-4" />
+            <span>Quản Lý Cán Bộ & Phép</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('group-settings')}
+            className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              activeTab === 'group-settings'
+                ? 'bg-red-700 text-white shadow-md'
+                : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-300'
+            }`}
+          >
+            <Settings2 className="h-4 w-4" />
+            <span>Cấu Hình Nhóm & Chỉ Huy</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('stats')}
+            className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              activeTab === 'stats'
+                ? 'bg-red-700 text-white shadow-md'
+                : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-300'
+            }`}
+          >
+            <Award className="h-4 w-4" />
+            <span>Thống Kê Ca Trực</span>
+          </button>
+
+          {/* DYNAMIC PDF PRINT BUTTON */}
+          <div className="sm:ml-auto flex items-center">
+            <button
+              onClick={handleExportPDF}
+              className="flex items-center space-x-2 px-4 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold rounded-lg text-sm shadow hover:shadow-lg transition-all"
+            >
+              <Printer className="h-4.5 w-4.5" />
+              <span>Xuất Bản Ký Duyệt (PDF / In Lịch)</span>
+            </button>
+          </div>
+        </div>
+
+        {/* TWO-COLUMN GRID LAYOUT */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          {/* LEFT PANEL: ACTIVE TAB CONTENT */}
+          <div className="lg:col-span-8 space-y-6">
+            
+            {/* TAB 1: DAILY SLICER SCREEN */}
+            {activeTab === 'daily-slicer' && (
+              <div className="bg-white rounded-2xl border border-slate-250 shadow-sm overflow-hidden">
+                {/* Header Slicer selector */}
+                <div className="p-5 border-b border-slate-200 bg-slate-50 flex justify-between items-center flex-wrap gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <FileText className="h-5 w-5 text-red-700" />
+                      Trình phân cắt ca chi tiết hàng ngày
+                    </h2>
+                    <p className="text-xs text-slate-500">Xem, gán việc cụ thể, điều chỉnh chỉ huy trực và xuất nhanh Zalo/Viber</p>
+                  </div>
+
+                  <div className="flex items-center space-x-3">
+                    <label className="text-xs font-bold text-slate-700">Chọn thứ trong tuần:</label>
+                    <select
+                      value={selectedDateStr}
+                      onChange={(e) => setSelectedDateStr(e.target.value)}
+                      className="text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 font-bold focus:outline-none focus:ring-2 focus:ring-red-600"
+                    >
+                      {weekDays.map(day => (
+                        <option key={day.dateStr} value={day.dateStr}>
+                          {day.label} ({day.dayNum}/{day.monthStr}) - Nhóm {day.group}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Slicer Content Grid */}
+                <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  
+                  {/* Left Column: Editable Ca Trực slots */}
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center col-span-2">
+                      <h3 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+                        Phân bổ Ca Trực ngày {selectedDayMeta.label}
+                      </h3>
+                      <span className="text-[11px] bg-red-50 text-red-700 px-2.5 py-0.5 rounded font-bold">
+                        Trực Chỉ huy: {currentDayData.commander}
+                      </span>
+                    </div>
+
+                    <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
+                      {getShiftsForDay(selectedDateStr).map(sh => {
+                        const slot = currentDayData.slots?.[sh.id] || { mainId: '', mainName: 'Chưa phân', criminalId: '', criminalName: '' };
+                        const isMainFixed = sh.isFixedAdmin;
+                        const isLinkedShift = sh.id === 'wf-2' || sh.id === 'wf-3';
+                        
+                        return (
+                          <div key={sh.id} className="border border-slate-200 rounded-xl p-4 bg-slate-50 hover:bg-slate-100/70 transition-all">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-xs font-bold text-red-900 flex items-center gap-1">
+                                <Clock className="h-3.5 w-3.5 text-slate-500" />
+                                {sh.code} <span className="text-slate-500 font-medium">({sh.name})</span>
+                              </span>
+                            </div>
+
+                            {/* Main duty picker */}
+                            <div className="mb-2">
+                              <label className="block text-[10px] text-slate-500 font-bold mb-1">Trực chính:</label>
+                              {isMainFixed ? (
+                                <div className="text-xs font-semibold bg-white border border-slate-200 rounded px-2.5 py-1.5 flex items-center justify-between">
+                                  <span>{slot.mainName} (Cố định hành chính)</span>
+                                  <span className="text-[10px] text-emerald-600 font-bold">Cố định</span>
+                                </div>
+                              ) : (
+                                <select
+                                  value={slot.mainId || ''}
+                                  onChange={(e) => handleOverrideShift(selectedDateStr, sh.id, 'main', e.target.value)}
+                                  className="text-xs font-semibold w-full bg-white border border-slate-300 rounded px-2 py-1.5 focus:ring-1 focus:ring-red-600 font-bold"
+                                >
+                                  <option value="">-- Chưa chọn trực chính --</option>
+                                  {staffList.map(s => {
+                                    const isOnLeave = isOfficerOnLeave(s.id, selectedDateStr);
+                                    return (
+                                      <option key={s.id} value={s.id} disabled={isOnLeave}>
+                                        {s.name} ({s.unit} - Nhóm {s.group}) {isOnLeave ? '[ĐANG NGHỈ PHÉP]' : s.status !== 'active' ? `[${s.status}]` : ''}
+                                      </option>
+                                    );
+                                  })}
+                                </select>
+                              )}
+                            </div>
+
+                            {/* Criminal duty picker */}
+                            <div className="mb-2">
+                              <label className="block text-[10px] text-slate-500 font-bold mb-1">
+                                Trực ban hình sự (Chỉ CSHS) {isLinkedShift ? '🔗 [Ca 2 & 3 đồng bộ]' : ''}:
+                              </label>
+                              <select
+                                value={slot.criminalId || ''}
+                                onChange={(e) => handleOverrideShift(selectedDateStr, sh.id, 'criminal', e.target.value)}
+                                className="text-xs font-semibold w-full bg-white border border-slate-300 rounded px-2 py-1.5 focus:ring-1 focus:ring-red-600 font-bold"
+                              >
+                                <option value="">-- Chưa chọn trực ban hình sự --</option>
+                                {staffList.filter(s => s.unit === 'TỔ CSHS').map(s => {
+                                  const isOnLeave = isOfficerOnLeave(s.id, selectedDateStr);
+                                  return (
+                                    <option key={s.id} value={s.id} disabled={isOnLeave}>
+                                      {s.name} (Nhóm {s.group}) {isOnLeave ? '[ĐANG NGHỈ PHÉP]' : s.status !== 'active' ? `[${s.status}]` : ''}
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                            </div>
+
+                            {/* Note field */}
+                            <div>
+                              <input 
+                                type="text"
+                                placeholder="Ghi chú vị trí cụ thể (ví dụ: Trực Thôn Giang Cao, tuần tra đê...)"
+                                value={customNotes[`${selectedDateStr}-${sh.id}`] || ''}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setCustomNotes(prev => ({ ...prev, [`${selectedDateStr}-${sh.id}`]: val }));
+                                }}
+                                className="w-full text-xs bg-white border border-slate-200 rounded px-2 py-1 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-red-600 font-medium"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Right Column: Beautiful Preview & Copy Panel */}
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+                        Bản xem trước tin nhắn Zalo / Viber
+                      </h3>
+
+                      <button
+                        onClick={handleCopyToClipboard}
+                        className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors shadow-sm"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>{copiedNotification ? 'Đã copy!' : 'Sao chép nhanh'}</span>
+                      </button>
+                    </div>
+
+                    <div className="relative">
+                      <pre className="bg-slate-900 text-slate-100 text-xs p-4 rounded-xl font-mono whitespace-pre-wrap overflow-y-auto leading-relaxed h-[420px] shadow-inner border border-slate-800">
+                        {generatedShareText}
+                      </pre>
+                      
+                      {copiedNotification && (
+                        <div className="absolute top-3 right-3 bg-emerald-500 text-white text-xs px-3 py-1 rounded shadow-md animate-pulse">
+                          ✓ Đã copy thành công!
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex items-start space-x-2">
+                      <Info className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                      <p>
+                        <strong>Mẹo chuyển tiếp nhanh:</strong> Chọn ngày trực bất kỳ, hoàn thiện lưu ý ca trực, nhấp <strong>"Sao chép nhanh"</strong> rồi mở nhóm Zalo nội bộ CAX Bát Tràng và nhấn <strong>Ctrl + V</strong> để gửi.
+                      </p>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: WEEKLY GRID VIEW */}
+            {activeTab === 'weekly-grid' && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="p-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900 font-sans">Bảng phân lịch tuần tổng hợp ({currentWeekLabel})</h2>
+                    <p className="text-xs text-slate-500 font-sans">Bản đồ trực tuần đầy đủ cho toàn bộ CBCS của các nhóm trực</p>
+                  </div>
+                </div>
+
+                <div className="p-4 overflow-x-auto">
+                  <div className="grid grid-cols-7 gap-3 min-w-[1000px]">
+                    {weekDays.map(day => {
+                      const isSelected = selectedDateStr === day.dateStr;
+                      const isWeekend = day.label === 'Thứ 7' || day.label === 'Chủ Nhật';
+                      const shifts = isWeekend ? SHIFTS_WEEKEND : SHIFTS_WEEKDAY;
+                      const daySchedule = schedule[day.dateStr] || { slots: {} };
+
+                      return (
+                        <div 
+                          key={day.dateStr}
+                          onClick={() => setSelectedDateStr(day.dateStr)}
+                          className={`border rounded-xl p-3 cursor-pointer transition-all ${
+                            isSelected 
+                              ? 'border-red-600 ring-2 ring-red-50 bg-red-50/5' 
+                              : 'border-slate-200 hover:border-slate-300 bg-white'
+                          }`}
+                        >
+                          <div className="flex justify-between items-center pb-2 border-b border-slate-100 mb-2">
+                            <div>
+                              <p className="text-xs font-extrabold text-slate-800">{day.label}</p>
+                              <p className="text-[10px] text-slate-500">{day.dayNum}/{day.monthStr}</p>
+                            </div>
+                            <span className="text-[9px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold">
+                              Nhóm {day.group}
+                            </span>
+                          </div>
+
+                          <div className="text-[10px] bg-amber-50 border border-amber-200 p-1 rounded mb-2 text-center text-amber-800 font-extrabold truncate" title={daySchedule.commander}>
+                            👤 {daySchedule.commander ? daySchedule.commander.split(' (')[0] : 'Chưa phân'}
+                          </div>
+
+                          <div className="space-y-2">
+                            {shifts.map(sh => {
+                              const slot = daySchedule.slots?.[sh.id] || { mainName: 'Trống', criminalName: '' };
+                              return (
+                                <div key={sh.id} className="bg-slate-50/70 p-1.5 rounded border border-slate-100">
+                                  <div className="text-[8px] text-slate-400 font-bold">{sh.code}</div>
+                                  <div className="text-[9px] font-bold text-slate-800 truncate">👮 {slot.mainName}</div>
+                                  {slot.criminalName && slot.criminalName !== 'Chưa phân công' && (
+                                    <div className="text-[8px] text-red-700 font-medium truncate">🛡️ SH: {slot.criminalName}</div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: STAFF & EXCLUSION CENTER (INTEGRATED LEAVES SYSTEM) */}
+            {activeTab === 'staff-center' && (
+              <div className="space-y-6">
+                
+                {/* 3a. Leave Timeframe Registration Form (New in v2.6!) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  
+                  {/* Left Form: Add CBCS */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div className="border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
+                      <UserPlus className="h-5 w-5 text-red-700" />
+                      <h3 className="text-base font-bold text-slate-900">Thêm Cán Bộ Chiến Sĩ Mới</h3>
+                    </div>
+
+                    <form onSubmit={handleAddStaff} className="space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Họ và Tên Cán Bộ:</label>
+                          <input 
+                            type="text"
+                            required
+                            placeholder="vd: Nguyễn Văn A"
+                            value={addStaffName}
+                            onChange={(e) => setAddStaffName(e.target.value)}
+                            className="w-full text-xs bg-white border border-slate-300 rounded-lg p-2.5 focus:ring-1 focus:ring-red-600 font-semibold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nhóm trực luân phiên:</label>
+                          <select
+                            value={addStaffGroup}
+                            onChange={(e) => setAddStaffGroup(e.target.value)}
+                            className="w-full text-xs bg-white border border-slate-300 rounded-lg p-2.5 focus:ring-1 focus:ring-red-600 font-semibold cursor-pointer"
+                          >
+                            <option value="A">Nhóm trực A</option>
+                            <option value="B">Nhóm trực B</option>
+                            <option value="C">Nhóm trực C</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tổ nghiệp vụ công tác:</label>
+                        <select
+                          value={addStaffUnit}
+                          onChange={(e) => setAddStaffUnit(e.target.value)}
+                          className="w-full text-xs bg-white border border-slate-300 rounded-lg p-2.5 focus:ring-1 focus:ring-red-600 font-semibold cursor-pointer"
+                        >
+                          <option value="TỔ CSHS">Tổ Cảnh sát hình sự (TỔ CSHS)</option>
+                          <option value="TỔ CSTT">Tổ Cảnh sát trật tự (TỔ CSTT)</option>
+                          <option value="Tổ CSKV">Tổ Cảnh sát khu vực (Tổ CSKV)</option>
+                          <option value="Tổ An ninh">Tổ An ninh</option>
+                          <option value="Tổ Tổng Hợp">Tổ Tổng Hợp</option>
+                        </select>
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="w-full bg-red-700 hover:bg-red-800 text-white font-bold rounded-lg py-2.5 text-xs transition-all shadow-sm"
+                      >
+                        Xác nhận thêm quân số
+                      </button>
+                    </form>
+                  </div>
+
+                  {/* Right Form: Leave Registration (New in v2.6!) */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div className="border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
+                      <CalendarDays className="h-5 w-5 text-red-700 animate-pulse" />
+                      <div>
+                        <h3 className="text-base font-bold text-slate-900">Đăng Ký Nghỉ Phép Theo Mốc</h3>
+                        <p className="text-[11px] text-slate-400 font-medium">Tự động miễn trừ phân trực trong mốc thời gian đã chọn</p>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleAddLeave} className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="col-span-1 sm:col-span-3">
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Chọn Cán bộ xin nghỉ phép:</label>
+                          <select
+                            value={leaveStaffId}
+                            onChange={(e) => setLeaveStaffId(e.target.value)}
+                            className="w-full text-xs bg-white border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-red-600 font-semibold cursor-pointer"
+                          >
+                            {staffList.map(s => (
+                              <option key={s.id} value={s.id}>
+                                {s.name} ({s.unit} - Nhóm {s.group})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Từ ngày:</label>
+                          <input 
+                            type="date"
+                            required
+                            value={leaveStartDate}
+                            onChange={(e) => setLeaveStartDate(e.target.value)}
+                            className="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-red-600 font-bold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Đến hết ngày:</label>
+                          <input 
+                            type="date"
+                            required
+                            value={leaveEndDate}
+                            onChange={(e) => setLeaveEndDate(e.target.value)}
+                            className="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-red-600 font-bold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Lý do nghỉ phép:</label>
+                          <input 
+                            type="text"
+                            placeholder="vd: Nghỉ phép năm"
+                            value={leaveReason}
+                            onChange={(e) => setLeaveReason(e.target.value)}
+                            className="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-red-600 font-semibold"
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-lg py-2 text-xs transition-all shadow-sm flex items-center justify-center gap-1"
+                      >
+                        <UserCheck className="h-4 w-4" />
+                        <span>Phê duyệt nghỉ phép</span>
+                      </button>
+                    </form>
+                  </div>
+
+                </div>
+
+                {/* 3b. Active Leave Records Board (New in v2.6!) */}
+                {leaves.length > 0 && (
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div className="border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
+                      <UserX className="h-5 w-5 text-red-700" />
+                      <h3 className="text-base font-bold text-slate-900">Danh Sách Phê Duyệt Lịch Nghỉ Phép Hiện Hành</h3>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                      {leaves.map(lv => {
+                        const officer = staffList.find(s => s.id === lv.staffId);
+                        if (!officer) return null;
+                        
+                        const formatDisplayDate = (dStr) => dStr.split('-').reverse().slice(0, 2).join('/');
+
+                        return (
+                          <div key={lv.id} className="p-3 border border-slate-200 bg-red-50/30 rounded-xl flex items-center justify-between shadow-inner">
+                            <div className="text-xs space-y-1">
+                              <p className="font-extrabold text-slate-900">{officer.name}</p>
+                              <p className="text-[10px] text-slate-500 font-medium">Lý do: {lv.reason}</p>
+                              <span className="inline-block text-[10px] bg-red-100 text-red-800 px-2 py-0.5 rounded-full font-bold">
+                                📅 Trực nghỉ: {formatDisplayDate(lv.startDate)} → {formatDisplayDate(lv.endDate)}
+                              </span>
+                            </div>
+
+                            <button
+                              onClick={() => handleDeleteLeave(lv.id)}
+                              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                              title="Xóa lịch nghỉ phép"
+                            >
+                              <Trash2 className="h-4.5 w-4.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 3c. Existing Staff Table List with Editing controls */}
+                <div className="bg-white rounded-2xl border border-slate-250 shadow-sm overflow-hidden">
+                  <div className="p-5 border-b border-slate-100 bg-slate-50">
+                    <h2 className="text-base font-bold text-slate-900">Quản lý & Cập nhật danh sách CBCS hiện hữu</h2>
+                    <p className="text-xs text-slate-500">Chỉnh sửa họ tên, thay đổi tổ công tác, thay nhóm trực hoặc loại bỏ cán bộ ra khỏi lực lượng</p>
+                  </div>
+
+                  <div className="p-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      {/* Nhóm A */}
+                      <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                        <div className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs mb-3 shadow-sm">
+                          NHÓM TRỰC A
+                        </div>
+                        <div className="space-y-2.5 max-h-[450px] overflow-y-auto">
+                          {staffList.filter(s => s.group === 'A').map(s => {
+                            const currentStat = statuses.find(st => st.code === s.status) || statuses[0];
+                            const isEditing = editingStaffId === s.id;
+                            
+                            // Check if currently on leave in the selected week
+                            const isOnLeaveAnytimeThisWeek = weekDays.some(day => isOfficerOnLeave(s.id, day.dateStr));
+
+                            return (
+                              <div key={s.id} className="p-3 border border-slate-200 rounded-xl bg-white shadow-sm space-y-2">
+                                {isEditing ? (
+                                  <div className="space-y-2 animate-in fade-in-50 duration-100">
+                                    <input 
+                                      type="text" 
+                                      value={editStaffName}
+                                      onChange={(e) => setEditStaffName(e.target.value)}
+                                      className="w-full text-xs bg-white border border-slate-300 rounded p-1 font-bold"
+                                    />
+                                    <select
+                                      value={editStaffUnit}
+                                      onChange={(e) => setEditStaffUnit(e.target.value)}
+                                      className="w-full text-[10px] bg-white border border-slate-300 rounded p-1 font-bold"
+                                    >
+                                      <option value="TỔ CSHS">TỔ CSHS</option>
+                                      <option value="TỔ CSTT">TỔ CSTT</option>
+                                      <option value="Tổ CSKV">Tổ CSKV</option>
+                                      <option value="Tổ An ninh">Tổ An ninh</option>
+                                      <option value="Tổ Tổng Hợp">Tổ Tổng Hợp</option>
+                                    </select>
+                                    <div className="flex justify-end space-x-1.5 pt-1">
+                                      <button 
+                                        onClick={() => handleSaveStaffEdit(s.id)}
+                                        className="p-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-bold flex items-center gap-0.5"
+                                      >
+                                        <Save className="h-3 w-3" /> Lưu
+                                      </button>
+                                      <button 
+                                        onClick={() => setEditingStaffId(null)}
+                                        className="p-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[10px] font-bold flex items-center gap-0.5"
+                                      >
+                                        <X className="h-3 w-3" /> Hủy
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="flex justify-between items-start">
+                                    <div>
+                                      <p className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                                        {s.name}
+                                        {isOnLeaveAnytimeThisWeek && (
+                                          <span className="text-[9px] bg-red-100 text-red-800 px-1.5 py-0.2 rounded font-extrabold" title="Cán bộ có ngày xin nghỉ phép tuần này">NGHỈ PHÉP</span>
+                                        )}
+                                      </p>
+                                      <p className="text-[10px] text-slate-500 font-medium">{s.unit}</p>
+                                    </div>
+
+                                    <div className="flex items-center space-x-1">
+                                      <button 
+                                        onClick={() => handleStartEditStaff(s)}
+                                        className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded"
+                                        title="Chỉnh sửa thông tin"
+                                      >
+                                        <Edit2 className="h-3.5 w-3.5" />
+                                      </button>
+                                      <button 
+                                        onClick={() => setStaffToDeleteId(s.id)}
+                                        className="p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded"
+                                        title="Xóa cán bộ"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+
+                                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                  <span className="text-[9px] text-slate-400 uppercase font-bold">Trạng thái:</span>
+                                  <select
+                                    value={s.status}
+                                    onChange={(e) => handleToggleStatus(s.id, e.target.value)}
+                                    className={`text-[9px] font-extrabold border rounded p-1 ${currentStat.color}`}
+                                  >
+                                    {statuses.map(st => (
+                                      <option key={st.code} value={st.code}>
+                                        {st.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Nhóm B */}
+                      <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                        <div className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs mb-3 shadow-sm">
+                          NHÓM TRỰC B
+                        </div>
+                        <div className="space-y-2.5 max-h-[450px] overflow-y-auto">
+                          {staffList.filter(s => s.group === 'B').map(s => {
+                            const currentStat = statuses.find(st => st.code === s.status) || statuses[0];
+                            const isEditing = editingStaffId === s.id;
+                            const isOnLeaveAnytimeThisWeek = weekDays.some(day => isOfficerOnLeave(s.id, day.dateStr));
+
+                            return (
+                              <div key={s.id} className="p-3 border border-slate-200 rounded-xl bg-white shadow-sm space-y-2">
+                                {isEditing ? (
+                                  <div className="space-y-2 animate-in fade-in-50 duration-100">
+                                    <input 
+                                      type="text" 
+                                      value={editStaffName}
+                                      onChange={(e) => setEditStaffName(e.target.value)}
+                                      className="w-full text-xs bg-white border border-slate-300 rounded p-1 font-bold"
+                                    />
+                                    <select
+                                      value={editStaffUnit}
+                                      onChange={(e) => setEditStaffUnit(e.target.value)}
+                                      className="w-full text-[10px] bg-white border border-slate-300 rounded p-1 font-bold"
+                                    >
+                                      <option value="TỔ CSHS">TỔ CSHS</option>
+                                      <option value="TỔ CSTT">TỔ CSTT</option>
+                                      <option value="Tổ CSKV">Tổ CSKV</option>
+                                      <option value="Tổ An ninh">Tổ An ninh</option>
+                                      <option value="Tổ Tổng Hợp">Tổ Tổng Hợp</option>
+                                    </select>
+                                    <div className="flex justify-end space-x-1.5 pt-1">
+                                      <button 
+                                        onClick={() => handleSaveStaffEdit(s.id)}
+                                        className="p-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-bold flex items-center gap-0.5"
+                                      >
+                                        <Save className="h-3 w-3" /> Lưu
+                                      </button>
+                                      <button 
+                                        onClick={() => setEditingStaffId(null)}
+                                        className="p-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[10px] font-bold flex items-center gap-0.5"
+                                      >
+                                        <X className="h-3 w-3" /> Hủy
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="flex justify-between items-start">
+                                    <div>
+                                      <p className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                                        {s.name}
+                                        {isOnLeaveAnytimeThisWeek && (
+                                          <span className="text-[9px] bg-red-100 text-red-800 px-1.5 py-0.2 rounded font-extrabold" title="Cán bộ có ngày xin nghỉ phép tuần này">NGHỈ PHÉP</span>
+                                        )}
+                                      </p>
+                                      <p className="text-[10px] text-slate-500 font-medium">{s.unit}</p>
+                                    </div>
+
+                                    <div className="flex items-center space-x-1">
+                                      <button 
+                                        onClick={() => handleStartEditStaff(s)}
+                                        className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded"
+                                        title="Chỉnh sửa thông tin"
+                                      >
+                                        <Edit2 className="h-3.5 w-3.5" />
+                                      </button>
+                                      <button 
+                                        onClick={() => setStaffToDeleteId(s.id)}
+                                        className="p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded"
+                                        title="Xóa cán bộ"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+
+                                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                  <span className="text-[9px] text-slate-400 uppercase font-bold">Trạng thái:</span>
+                                  <select
+                                    value={s.status}
+                                    onChange={(e) => handleToggleStatus(s.id, e.target.value)}
+                                    className={`text-[9px] font-extrabold border rounded p-1 ${currentStat.color}`}
+                                  >
+                                    {statuses.map(st => (
+                                      <option key={st.code} value={st.code}>
+                                        {st.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Nhóm C */}
+                      <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                        <div className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-bold text-xs mb-3 shadow-sm">
+                          NHÓM TRỰC C
+                        </div>
+                        <div className="space-y-2.5 max-h-[450px] overflow-y-auto">
+                          {staffList.filter(s => s.group === 'C').map(s => {
+                            const currentStat = statuses.find(st => st.code === s.status) || statuses[0];
+                            const isEditing = editingStaffId === s.id;
+                            const isOnLeaveAnytimeThisWeek = weekDays.some(day => isOfficerOnLeave(s.id, day.dateStr));
+
+                            return (
+                              <div key={s.id} className="p-3 border border-slate-200 rounded-xl bg-white shadow-sm space-y-2">
+                                {isEditing ? (
+                                  <div className="space-y-2 animate-in fade-in-50 duration-100">
+                                    <input 
+                                      type="text" 
+                                      value={editStaffName}
+                                      onChange={(e) => setEditStaffName(e.target.value)}
+                                      className="w-full text-xs bg-white border border-slate-300 rounded p-1 font-bold"
+                                    />
+                                    <select
+                                      value={editStaffUnit}
+                                      onChange={(e) => setEditStaffUnit(e.target.value)}
+                                      className="w-full text-[10px] bg-white border border-slate-300 rounded p-1 font-bold"
+                                    >
+                                      <option value="TỔ CSHS">TỔ CSHS</option>
+                                      <option value="TỔ CSTT">TỔ CSTT</option>
+                                      <option value="Tổ CSKV">Tổ CSKV</option>
+                                      <option value="Tổ An ninh">Tổ An ninh</option>
+                                      <option value="Tổ Tổng Hợp">Tổ Tổng Hợp</option>
+                                    </select>
+                                    <div className="flex justify-end space-x-1.5 pt-1">
+                                      <button 
+                                        onClick={() => handleSaveStaffEdit(s.id)}
+                                        className="p-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-bold flex items-center gap-0.5"
+                                      >
+                                        <Save className="h-3 w-3" /> Lưu
+                                      </button>
+                                      <button 
+                                        onClick={() => setEditingStaffId(null)}
+                                        className="p-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[10px] font-bold flex items-center gap-0.5"
+                                      >
+                                        <X className="h-3 w-3" /> Hủy
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="flex justify-between items-start">
+                                    <div>
+                                      <p className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                                        {s.name}
+                                        {isOnLeaveAnytimeThisWeek && (
+                                          <span className="text-[9px] bg-red-100 text-red-800 px-1.5 py-0.2 rounded font-extrabold" title="Cán bộ có ngày xin nghỉ phép tuần này">NGHỈ PHÉP</span>
+                                        )}
+                                      </p>
+                                      <p className="text-[10px] text-slate-500 font-medium">{s.unit}</p>
+                                    </div>
+
+                                    <div className="flex items-center space-x-1">
+                                      <button 
+                                        onClick={() => handleStartEditStaff(s)}
+                                        className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded"
+                                        title="Chỉnh sửa thông tin"
+                                      >
+                                        <Edit2 className="h-3.5 w-3.5" />
+                                      </button>
+                                      <button 
+                                        onClick={() => setStaffToDeleteId(s.id)}
+                                        className="p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded"
+                                        title="Xóa cán bộ"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+
+                                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                  <span className="text-[9px] text-slate-400 uppercase font-bold">Trạng thái:</span>
+                                  <select
+                                    value={s.status}
+                                    onChange={(e) => handleToggleStatus(s.id, e.target.value)}
+                                    className={`text-[9px] font-extrabold border rounded p-1 ${currentStat.color}`}
+                                  >
+                                    {statuses.map(st => (
+                                      <option key={st.code} value={st.code}>
+                                        {st.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* TAB 4: ADVANCED SYSTEM CONFIGURATIONS */}
+            {activeTab === 'group-settings' && (
+              <div className="space-y-6">
+                
+                {/* Dual Columns: Group Configurations & Commander Assignment */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  
+                  {/* Left Column: Group Date Settings */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div className="border-b border-slate-100 pb-3 mb-3 flex items-center gap-1.5">
+                      <Layers className="h-4.5 w-4.5 text-red-700" />
+                      <h3 className="text-sm font-bold text-slate-950">Gán Nhóm Trực Tuần</h3>
+                    </div>
+
+                    <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                      {weekDays.map(day => (
+                        <div key={day.dateStr} className="p-3 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between">
+                          <div className="text-xs">
+                            <p className="font-extrabold text-slate-900">{day.label}</p>
+                            <span className="text-[10px] text-slate-500">Ngày {day.dayNum}/{day.monthStr}</span>
+                          </div>
+
+                          <div className="flex space-x-1">
+                            {['A', 'B', 'C'].map(grp => {
+                              const isAssigned = day.group === grp;
+                              return (
+                                <button
+                                  key={grp}
+                                  onClick={() => handleUpdateGroupAssignment(day.dateStr, grp)}
+                                  className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
+                                    isAssigned
+                                      ? 'bg-red-700 text-white shadow-sm font-extrabold'
+                                      : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  {grp}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right Column: Dynamic Commander Config */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div className="border-b border-slate-100 pb-3 mb-3 flex items-center gap-1.5">
+                      <ShieldAlert className="h-4.5 w-4.5 text-red-700" />
+                      <h3 className="text-sm font-bold text-slate-950">Cài Đặt Trực Chỉ Huy Hàng Ngày</h3>
+                    </div>
+
+                    <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                      {weekDays.map(day => {
+                        const currentCmdVal = commanderConfig[day.dateStr] || getDefaultCommanderForDate(day.dateStr);
+                        return (
+                          <div key={day.dateStr} className="p-3 border border-slate-200 rounded-xl bg-slate-50 space-y-2">
+                            <div className="flex justify-between items-center">
+                              <span className="text-xs font-extrabold text-slate-900">{day.label} ({day.dayNum}/{day.monthStr})</span>
+                              <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">Chỉ huy trực</span>
+                            </div>
+
+                            <select
+                              value={currentCmdVal}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setCommanderConfig(prev => ({
+                                  ...prev,
+                                  [day.dateStr]: val
+                                }));
+                              }}
+                              className="text-xs bg-white border border-slate-300 rounded-lg p-2 font-bold focus:ring-1 focus:ring-red-600 w-full cursor-pointer"
+                            >
+                              <option value="">-- Chưa phân Chỉ huy --</option>
+                              {COMMANDERS_LIST.map(cmd => {
+                                const formattedVal = `${cmd.name} (${cmd.title})`;
+                                return (
+                                  <option key={cmd.id} value={formattedVal}>
+                                    {cmd.name} - {cmd.title}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                </div>
+
+                {/* Status Directory Management */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                  <div className="border-b border-slate-100 pb-4 mb-4 flex items-center gap-2">
+                    <Activity className="h-5 w-5 text-red-700" />
+                    <div>
+                      <h3 className="text-base font-bold text-slate-900">Quản lý danh mục Trạng thái hoạt động của CBCS</h3>
+                      <p className="text-xs text-slate-500">Tùy chỉnh định nghĩa, màu sắc và điều kiện sẵn sàng tham gia trực của các trạng thái</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Add Custom Status Form */}
+                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                      <h4 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+                        ➕ Thêm Trạng thái mới
+                      </h4>
+                      <form onSubmit={handleAddCustomStatus} className="space-y-3">
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 mb-1">Mã trạng thái (Viết liền không dấu):</label>
+                          <input 
+                            type="text"
+                            required
+                            placeholder="vd: thai_san, truc_tinh, om_dau"
+                            value={newStatusCode}
+                            onChange={(e) => setNewStatusCode(e.target.value)}
+                            className="w-full text-xs bg-white border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-red-600 font-semibold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 mb-1">Tên trạng thái hiển thị:</label>
+                          <input 
+                            type="text"
+                            required
+                            placeholder="vd: Nghỉ thai sản, Đi trực tỉnh, Ốm dưỡng thương"
+                            value={newStatusName}
+                            onChange={(e) => setNewStatusName(e.target.value)}
+                            className="w-full text-xs bg-white border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-red-600 font-semibold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 mb-1">Cấu hình phân ca trực:</label>
+                          <div className="flex items-center space-x-2 mt-1">
+                            <input 
+                              type="checkbox"
+                              id="isEligibleCheckbox"
+                              checked={newStatusEligible}
+                              onChange={(e) => setNewStatusEligible(e.target.checked)}
+                              className="h-4 w-4 text-red-600 border-slate-300 rounded focus:ring-red-500 cursor-pointer"
+                            />
+                            <label htmlFor="isEligibleCheckbox" className="text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                              Có sẵn sàng tham gia trực ban (Sắp xếp tự động)
+                            </label>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-500 mb-1">Màu sắc nhãn thẻ:</label>
+                          <select
+                            value={newStatusColor}
+                            onChange={(e) => setNewStatusColor(e.target.value)}
+                            className="w-full text-xs bg-white border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-red-600 font-semibold cursor-pointer"
+                          >
+                            <option value="bg-emerald-100 text-emerald-800 border-emerald-300">Nhãn Xanh Lá (Sẵn sàng / Tích cực)</option>
+                            <option value="bg-indigo-100 text-indigo-800 border-indigo-300">Nhãn Tím (Học tập)</option>
+                            <option value="bg-blue-100 text-blue-800 border-blue-300">Nhãn Xanh Dương (Công tác biệt phái)</option>
+                            <option value="bg-rose-100 text-rose-800 border-rose-300">Nhãn Đỏ (Vắng mặt / Không trực)</option>
+                            <option value="bg-amber-100 text-amber-800 border-amber-300">Nhãn Vàng Cam (Tạm dừng trực)</option>
+                            <option value="bg-slate-100 text-slate-800 border-slate-300">Nhãn Xám (Dự phòng)</option>
+                          </select>
+                        </div>
+
+                        <button
+                          type="submit"
+                          className="w-full bg-red-700 hover:bg-red-800 text-white rounded-lg py-2 text-xs font-bold transition-all shadow-sm"
+                        >
+                          Tạo Trạng Thái
+                        </button>
+                      </form>
+                    </div>
+
+                    {/* Active Status Directory */}
+                    <div className="space-y-3">
+                      <h4 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+                        📋 Danh mục trạng thái hiện hành
+                      </h4>
+                      <div className="space-y-2 max-h-[350px] overflow-y-auto pr-1">
+                        {statuses.map(st => (
+                          <div key={st.code} className="flex items-center justify-between p-2.5 border border-slate-200 rounded-xl bg-white shadow-sm">
+                            <div className="flex items-center space-x-2">
+                              <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${st.color}`}>
+                                {st.name}
+                              </span>
+                              <span className="text-[10px] text-slate-400 font-mono">({st.code})</span>
+                            </div>
+
+                            <div className="flex items-center space-x-3">
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${st.isEligible ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+                                {st.isEligible ? 'Được phân trực' : 'Miễn trực'}
+                              </span>
+                              {st.code !== 'active' && (
+                                <button
+                                  onClick={() => handleDeleteStatus(st.code)}
+                                  className="p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                                  title="Xóa trạng thái"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+            )}
+
+            {/* TAB 5: SHIFT STATISTICS & BALANCE */}
+            {activeTab === 'stats' && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div className="border-b border-slate-100 pb-4 mb-4">
+                  <h2 className="text-base font-bold text-slate-900">Kiểm soát chênh lệch & Tính công bằng</h2>
+                  <p className="text-xs text-slate-500">Giám sát tổng số ca được phân bổ cho từng đồng chí (đảm bảo không vượt quá chênh lệch 1 ca)</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* CSHS Stats */}
+                  <div className="border border-slate-200 rounded-xl p-4">
+                    <h3 className="text-xs font-bold text-slate-700 uppercase mb-3 text-red-800">Thống kê ca trực Tổ CSHS</h3>
+                    <div className="space-y-2.5 max-h-[400px] overflow-y-auto pr-1">
+                      {staffList.filter(s => s.unit === 'TỔ CSHS' && statuses.find(st => st.code === s.status)?.isEligible).map(s => {
+                        const stat = staffStats[s.id] || { total: 0, main: 0, criminal: 0 };
+                        return (
+                          <div key={s.id} className="text-xs space-y-1">
+                            <div className="flex justify-between items-center font-semibold text-slate-800">
+                              <span>{s.name} (Nhóm {s.group})</span>
+                              <span>Tổng: {stat.total} ca (Trực chính: {stat.main}, SH: {stat.criminal})</span>
+                            </div>
+                            <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-red-600 rounded-full" style={{ width: `${(stat.total / 4) * 100}%` }}></div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* CSTT / CSKV / AN / TH Stats */}
+                  <div className="border border-slate-200 rounded-xl p-4">
+                    <h3 className="text-xs font-bold text-slate-700 uppercase mb-3 text-red-800">Thống kê ca trực các tổ ngoài CSHS</h3>
+                    <div className="space-y-2.5 max-h-[400px] overflow-y-auto pr-1">
+                      {staffList.filter(s => s.unit !== 'TỔ CSHS' && statuses.find(st => st.code === s.status)?.isEligible).map(s => {
+                        const stat = staffStats[s.id] || { total: 0, main: 0, criminal: 0 };
+                        return (
+                          <div key={s.id} className="text-xs space-y-1">
+                            <div className="flex justify-between items-center font-semibold text-slate-800">
+                              <span>{s.name} ({s.unit})</span>
+                              <span>Tổng: {stat.total} ca</span>
+                            </div>
+                            <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-amber-500 rounded-full" style={{ width: `${(stat.total / 4) * 100}%` }}></div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+
+          {/* RIGHT PANEL: SMART UTILITIES */}
+          <div className="lg:col-span-4 space-y-6">
+            
+            {/* Quick Commander Status Widget */}
+            <div className="bg-gradient-to-br from-red-800 to-amber-900 text-white rounded-2xl p-5 shadow-md relative overflow-hidden">
+              <h3 className="text-sm font-bold flex items-center gap-1.5 mb-2">
+                <ShieldAlert className="h-4.5 w-4.5 text-amber-400" />
+                Tổng chỉ huy trực ban ngày
+              </h3>
+              <p className="text-xs text-red-100 mb-4">
+                Lịch chỉ huy trực tuần tự động điều chỉnh tương ứng với lịch ngày đã chọn:
+              </p>
+
+              <div className="space-y-2">
+                <div className="bg-white/10 rounded-xl p-3 border border-white/15 flex justify-between items-center text-xs">
+                  <span>Ngày đã chọn:</span>
+                  <span className="font-bold text-amber-300">
+                    {selectedDayMeta.label} ({selectedDayMeta.dayNum}/{selectedDayMeta.monthStr})
+                  </span>
+                </div>
+
+                <div className="bg-white/10 rounded-xl p-3 border border-white/15 flex justify-between items-center text-xs">
+                  <span>Chỉ huy trực tiếp dân:</span>
+                  <span className="font-bold text-amber-300">Đ/c Đỗ Xuân Đức (Trưởng CAX)</span>
+                </div>
+
+                <div className="bg-white/10 rounded-xl p-3 border border-white/15 flex justify-between items-center text-xs">
+                  <span>Chỉ huy trực ngày:</span>
+                  <span className="font-bold text-emerald-400">{currentDayData.commander}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* General Fixed Admin Duty Widget */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-3">
+                Cố định ca hành chính thường nhật
+              </h3>
+              <div className="p-3 border border-slate-150 rounded-xl bg-slate-50">
+                <p className="text-xs font-extrabold text-slate-800">{GENERAL_STAFF.name}</p>
+                <p className="text-[10px] text-slate-500">{GENERAL_STAFF.unit}</p>
+                <div className="mt-2 text-[10px] bg-red-50 text-red-700 px-2 py-1 rounded font-bold">
+                  Trực cố định ca Sáng (08h-12h) và ca Chiều (14h-17h) các ngày thứ 2 đến thứ 6.
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Operations Guide */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+                Quy tắc nghiệp vụ áp dụng
+              </h3>
+              
+              <ul className="space-y-2 text-[11px] text-slate-600 list-disc pl-4">
+                <li>Phân chia ca trực đúng với quy trình luân chuyển các nhóm chính của tháng 6/2026.</li>
+                <li>Hệ thống tự động lọc bớt các CBCS có các trạng thái được cấu hình "Miễn trực".</li>
+                <li><strong>Cơ chế mốc nghỉ phép (mới):</strong> CBCS trong mốc nghỉ phép đã phê duyệt sẽ tự động được miễn trừ hoàn toàn khỏi danh sách ca trực.</li>
+                <li>Áp dụng thuật toán sắp xếp công bằng, kiểm soát chênh lệch trực chính/hình sự.</li>
+                <li>Lịch trực đêm (trực 0h-4h, 4h-8h hoặc ngoài giờ) được gắn nhãn để tránh xếp ca hành chính tiếp theo.</li>
+              </ul>
+            </div>
+
+          </div>
+
+        </div>
+
+      </main>
+
+      {/* FOOTER */}
+      <footer className="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto px-4">
+          <p>© 2026 CÔNG AN XÃ BÁT TRÀNG. Phần mềm tối ưu hóa & cắt lịch trực ban hàng ngày.</p>
+          <p className="mt-1 text-[10px] text-slate-400">Ứng dụng bảo mật nghiệp vụ và đảm bảo tính công bằng phân phối ca trực.</p>
+        </div>
+      </footer>
+
+    </div>
+  );
+}
